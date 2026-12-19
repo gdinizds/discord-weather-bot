@@ -5,9 +5,9 @@ import dev.gdinizds.discordweatherbot.domain.model.DailyForecast;
 import dev.gdinizds.discordweatherbot.domain.model.Location;
 import dev.gdinizds.discordweatherbot.domain.model.WeatherSession;
 import dev.gdinizds.discordweatherbot.domain.service.WeatherLayoutBuilder;
+import dev.gdinizds.discordweatherbot.support.ComponentTree;
 import org.junit.jupiter.api.Test;
 
-import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -31,25 +31,25 @@ class WeatherLayoutBuilderTest {
 
         var rendered = builder.render(session, current);
 
-        assertThat(rendered.embeds()).hasSize(1);
-        Map<String, Object> embed = rendered.embeds().get(0);
-        assertThat(embed.get("title").toString()).isEqualTo("Clima em Pau Grande, RO - Brasil");
-
-        String description = embed.get("description").toString();
-        assertThat(description).contains("**30°C - 🌧️ Pancadas de chuva");
-        assertThat(description).contains("🌡️ **Máx / Mín:** 🔺 36°C / 🔻 25°C");
-        assertThat(description).contains("♨️ **Sensação:** 32°C");
-        assertThat(description).contains("💨 **Vento Máx:** 10.5 km/h");
-        assertThat(description).contains("🌧️ **Chuva:** 84% (4.0 mm)");
-        assertThat(description).contains("💧 **Umidade:** 75%");
-        assertThat(description).contains("☀️ **Índice UV:** 9.1");
-        assertThat(description).contains("📅 **Data:** Quarta, 14/10/2026");
-
-        assertThat((List<?>) embed.get("fields")).isEmpty();
-
         assertThat(rendered.components()).hasSize(1);
-        List<?> buttons = (List<?>) rendered.components().get(0).get("components");
+        Map<String, Object> container = rendered.components().get(0);
+        assertThat(container.get("type")).isEqualTo(17);
+        assertThat(container.get("accent_color")).isNotNull();
+
+        String text = ComponentTree.text(rendered.components());
+        assertThat(text).contains("## Clima em Pau Grande, RO - Brasil");
+        assertThat(text).contains("### 30°C · 🌧️ Pancadas de chuva");
+        assertThat(text).contains("🌡️ **Máx / Mín:** 🔺 36°C / 🔻 25°C");
+        assertThat(text).contains("♨️ **Sensação:** 32°C");
+        assertThat(text).contains("💨 **Vento Máx:** 10.5 km/h");
+        assertThat(text).contains("🌧️ **Chuva:** 84% (4.0 mm)");
+        assertThat(text).contains("💧 **Umidade:** 75%");
+        assertThat(text).contains("☀️ **Índice UV:** 9.1");
+        assertThat(text).contains("-# 📅 Quarta, 14/10/2026 · Dia 1 de 2 · Open-Meteo");
+
+        List<Map<?, ?>> buttons = ComponentTree.buttons(rendered.components());
         assertThat(buttons).hasSize(3);
+        assertThat(buttons).allSatisfy(b -> assertThat(b.get("style")).isInstanceOf(Integer.class));
 
         Map<?, ?> prevButton = (Map<?, ?>) buttons.get(0);
         assertThat(prevButton.get("label")).isEqualTo("◀ Anterior");
@@ -74,13 +74,13 @@ class WeatherLayoutBuilderTest {
 
         var rendered = builder.render(session, null);
 
-        assertThat(rendered.embeds()).hasSize(1);
-        String desc = rendered.embeds().get(0).get("description").toString();
-        assertThat(desc).contains("**☁️ Encoberto**");
-        assertThat(desc).contains("♨️ **Sensação:** 🔺 19°C / 🔻 11°C");
-        assertThat(desc).contains("☀️ **Índice UV:** 5.0");
+        String text = ComponentTree.text(rendered.components());
+        assertThat(text).contains("### ☁️ Encoberto");
+        assertThat(text).contains("♨️ **Sensação:** 🔺 19°C / 🔻 11°C");
+        assertThat(text).contains("☀️ **Índice UV:** 5.0");
+        assertThat(text).doesNotContain("Umidade");
 
-        List<?> buttons = (List<?>) rendered.components().get(0).get("components");
+        List<Map<?, ?>> buttons = ComponentTree.buttons(rendered.components());
         Map<?, ?> prevButton = (Map<?, ?>) buttons.get(0);
         assertThat(prevButton.get("disabled")).isEqualTo(false);
         assertThat(prevButton.get("label")).isEqualTo("◀ Anterior");
@@ -103,7 +103,7 @@ class WeatherLayoutBuilderTest {
             DailyForecast day = new DailyForecast(date, 0, 25.0, 15.0, 25.0, 15.0, 5.0, 0.0, 0, 5.0);
             WeatherSession session = new WeatherSession("s" + i, "g", "c", "u", "m", location, 0, List.of(day), null, Instant.now());
             var rendered = builder.render(session, null);
-            String desc = rendered.embeds().get(0).get("description").toString();
+            String desc = ComponentTree.text(rendered.components());
             String expectedDay = switch (date.getDayOfWeek()) {
                 case MONDAY -> "Segunda";
                 case TUESDAY -> "Terça";
@@ -120,24 +120,33 @@ class WeatherLayoutBuilderTest {
     @Test
     void shouldRenderUnconfiguredGuidance() {
         var rendered = builder.renderUnconfigured();
-        assertThat(rendered.embeds()).hasSize(1);
-        assertThat(rendered.embeds().get(0).get("description").toString()).contains("/clima-config");
+        assertThat(rendered.components()).hasSize(1);
+        assertThat(rendered.components().get(0).get("type")).isEqualTo(17);
+        assertThat(ComponentTree.text(rendered.components())).contains("/clima-config");
+        assertThat(ComponentTree.buttons(rendered.components())).isEmpty();
     }
 
     @Test
     void shouldRenderNotFound() {
         var rendered = builder.renderNotFound("Narnia");
-        assertThat(rendered.embeds()).hasSize(1);
-        assertThat(rendered.embeds().get(0).get("description").toString()).contains("Narnia");
+        assertThat(rendered.components()).hasSize(1);
+        assertThat(ComponentTree.text(rendered.components())).contains("Narnia");
     }
 
     @Test
     void shouldRenderError() {
         var rendered = builder.renderError("Erro teste");
-        assertThat(rendered.embeds()).hasSize(1);
-        assertThat(rendered.embeds().get(0).get("description").toString()).contains("Erro teste");
+        assertThat(rendered.components()).hasSize(1);
+        assertThat(ComponentTree.text(rendered.components())).contains("Erro teste");
 
         var renderedDefault = builder.renderError(null);
-        assertThat(renderedDefault.embeds().get(0).get("description").toString()).contains("erro inesperado");
+        assertThat(ComponentTree.text(renderedDefault.components())).contains("erro inesperado");
+    }
+
+    @Test
+    void shouldRenderNoticeAsTopLevelTextDisplay() {
+        var rendered = builder.renderNotice("Aviso");
+        assertThat(rendered.components()).hasSize(1);
+        assertThat(rendered.components().get(0)).containsEntry("type", 10).containsEntry("content", "Aviso");
     }
 }
