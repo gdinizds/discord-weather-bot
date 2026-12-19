@@ -87,8 +87,6 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                             command.originMessageId(),
                             command.channelId(),
                             command.correlationId(),
-                            rendered.content(),
-                            rendered.embeds(),
                             rendered.components()
                     ));
                     recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
@@ -113,8 +111,6 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                         command.originMessageId(),
                         command.channelId(),
                         command.correlationId(),
-                        rendered.content(),
-                        rendered.embeds(),
                         rendered.components()
                 ));
                 recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
@@ -153,8 +149,6 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                     command.originMessageId(),
                     command.channelId(),
                     command.correlationId(),
-                    rendered.content(),
-                    rendered.embeds(),
                     rendered.components()
             ));
 
@@ -172,8 +166,6 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                     command.originMessageId(),
                     command.channelId(),
                     command.correlationId(),
-                    rendered.content(),
-                    rendered.embeds(),
                     rendered.components()
             ));
             recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
@@ -197,8 +189,7 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                         command.originMessageId(),
                         command.channelId(),
                         command.correlationId(),
-                        rendered.content(),
-                        rendered.embeds()
+                        rendered.components()
                 ));
                 recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
                         "clima-config", command.triggerType(), null, null, "CONFIG_EMPTY",
@@ -216,8 +207,7 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                         command.originMessageId(),
                         command.channelId(),
                         command.correlationId(),
-                        rendered.content(),
-                        rendered.embeds()
+                        rendered.components()
                 ));
                 recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
                         "clima-config", command.triggerType(), local, null, "CONFIG_NOT_FOUND",
@@ -241,8 +231,7 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                     command.originMessageId(),
                     command.channelId(),
                     command.correlationId(),
-                    rendered.content(),
-                    rendered.embeds()
+                    rendered.components()
             ));
 
             recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
@@ -259,8 +248,7 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                     command.originMessageId(),
                     command.channelId(),
                     command.correlationId(),
-                    rendered.content(),
-                    rendered.embeds()
+                    rendered.components()
             ));
             recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
                     "clima-config", command.triggerType(), local, null, "ERROR",
@@ -283,8 +271,7 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                         command.originMessageId(),
                         command.channelId(),
                         command.correlationId(),
-                        rendered.content(),
-                        rendered.embeds()
+                        rendered.components()
                 ));
                 recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
                         "weather_button", "BUTTON", command.sessionId(), null, "EXPIRED",
@@ -300,8 +287,7 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                         command.originMessageId(),
                         command.channelId(),
                         command.correlationId(),
-                        "⚠️ Apenas quem executou o comando pode interagir com estes botões.",
-                        null
+                        layoutBuilder.renderNotice("⚠️ Apenas quem executou o comando pode interagir com estes botões.").components()
                 ));
                 recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),
                         "weather_button", "BUTTON", command.sessionId(), null, "FORBIDDEN",
@@ -329,8 +315,6 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                     command.originMessageId(),
                     command.channelId(),
                     command.correlationId(),
-                    rendered.content(),
-                    rendered.embeds(),
                     rendered.components()
             ));
 
@@ -347,8 +331,6 @@ public class WeatherApplicationService implements ExecuteWeatherQueryUseCase, Co
                     command.originMessageId(),
                     command.channelId(),
                     command.correlationId(),
-                    rendered.content(),
-                    rendered.embeds(),
                     rendered.components()
             ));
             recordAudit(command.correlationId(), command.guildId(), command.channelId(), command.userId(),

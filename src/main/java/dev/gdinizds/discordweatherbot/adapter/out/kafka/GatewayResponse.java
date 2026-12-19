@@ -12,12 +12,10 @@ public record GatewayResponse(
         String messageId,
         String channelId,
         String correlationId,
-        String content,
-        @JsonInclude(JsonInclude.Include.NON_EMPTY)
-        List<Map<String, Object>> embeds,
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         List<Attachment> attachments,
         Boolean finished,
+        Boolean componentsV2,
         @JsonInclude(JsonInclude.Include.NON_EMPTY)
         List<Map<String, Object>> components
 ) {

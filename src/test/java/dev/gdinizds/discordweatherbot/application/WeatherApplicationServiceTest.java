@@ -11,6 +11,7 @@ import dev.gdinizds.discordweatherbot.domain.model.CurrentWeather;
 import dev.gdinizds.discordweatherbot.domain.model.DailyForecast;
 import dev.gdinizds.discordweatherbot.domain.model.Location;
 import dev.gdinizds.discordweatherbot.domain.model.OutboundResponse;
+import dev.gdinizds.discordweatherbot.support.ComponentTree;
 import dev.gdinizds.discordweatherbot.domain.model.UserWeatherConfig;
 import dev.gdinizds.discordweatherbot.domain.model.WeatherForecast;
 import dev.gdinizds.discordweatherbot.domain.model.WeatherNavigationCommand;
@@ -95,7 +96,7 @@ class WeatherApplicationServiceTest {
 
         OutboundResponse response = captor.getValue();
         assertThat(response.correlationId()).isEqualTo("c1");
-        assertThat(response.embeds()).isNotEmpty();
+        assertThat(response.components()).isNotEmpty();
         verify(weatherAuditLogPort).save(any());
     }
 
@@ -129,7 +130,7 @@ class WeatherApplicationServiceTest {
         verify(replyPublisher).publish(captor.capture());
 
         OutboundResponse response = captor.getValue();
-        assertThat(response.embeds().get(0).get("title").toString()).contains("não configurada");
+        assertThat(ComponentTree.text(response.components())).contains("não configurada");
     }
 
     @Test
@@ -149,7 +150,7 @@ class WeatherApplicationServiceTest {
 
         OutboundResponse response = captor.getValue();
         assertThat(response.responseType()).isEqualTo("EPHEMERAL_REPLY");
-        assertThat(response.embeds().get(0).get("title").toString()).contains("sucesso");
+        assertThat(ComponentTree.text(response.components())).contains("sucesso");
     }
 
     @Test
@@ -186,7 +187,7 @@ class WeatherApplicationServiceTest {
 
         ArgumentCaptor<OutboundResponse> captor = ArgumentCaptor.forClass(OutboundResponse.class);
         verify(replyPublisher).publish(captor.capture());
-        assertThat(captor.getValue().embeds().get(0).get("description").toString()).contains("expirou");
+        assertThat(ComponentTree.text(captor.getValue().components())).contains("expirou");
     }
 
     @Test
@@ -206,6 +207,6 @@ class WeatherApplicationServiceTest {
         verify(replyPublisher).publish(captor.capture());
         OutboundResponse response = captor.getValue();
         assertThat(response.responseType()).isEqualTo("EPHEMERAL_REPLY");
-        assertThat(response.content()).contains("Apenas quem executou o comando pode interagir");
+        assertThat(ComponentTree.text(response.components())).contains("Apenas quem executou o comando pode interagir");
     }
 }

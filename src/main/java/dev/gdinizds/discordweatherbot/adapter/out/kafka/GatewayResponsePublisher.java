@@ -33,10 +33,9 @@ public class GatewayResponsePublisher implements ReplyPublisherPort {
                     response.messageId(),
                     response.channelId(),
                     response.correlationId(),
-                    response.content(),
-                    response.embeds(),
                     null,
                     response.finished(),
+                    true,
                     response.components()
             );
             String json = objectMapper.writeValueAsString(gatewayPayload);

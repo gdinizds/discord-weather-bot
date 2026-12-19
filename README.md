@@ -16,7 +16,7 @@ O bot integra APIs públicas de clima e geocodificação (**Open-Meteo** e **Bra
 
 ## 🏛️ Blueprint da Arquitetura
 
-O bot opera de forma desacoplada do Discord: o **discord-gateway-api** consome os eventos da API do Discord e os publica em tópicos Kafka. O `discord-weather-bot` consome os comandos `/clima`, `/clima-config`, `.clima` e as interações de botões, consulta as APIs públicas de clima sob proteção de circuit breakers e publica as respostas prontas com embeds e botões de volta ao Gateway.
+O bot opera de forma desacoplada do Discord: o **discord-gateway-api** consome os eventos da API do Discord e os publica em tópicos Kafka. O `discord-weather-bot` consome os comandos `/clima`, `/clima-config`, `.clima` e as interações de botões, consulta as APIs públicas de clima sob proteção de circuit breakers e publica as respostas prontas em Components V2 (container, textos e botões) de volta ao Gateway.
 
 ```mermaid
 graph TD
@@ -130,9 +130,9 @@ sequenceDiagram
     Bot->>OpenMeteo: Forecast (Lat/Lon) -> Clima Atual + 7 Dias
     Bot->>DB: Salva WeatherSession com previsão dos dias (TTL 1h)
     Bot->>DB: Registra log de auditoria com latência e status
-    Bot->>Kafka: Publica GatewayResponse (Embed + Botões [⬅️ Anterior] [📅 Hoje] [Próximo ➡️])
+    Bot->>Kafka: Publica GatewayResponse (Components V2: Container + Botões [⬅️ Anterior] [📅 Hoje] [Próximo ➡️])
     Kafka->>Gateway: Despacha resposta para o Discord
-    Gateway-->>Usuario: Exibe Embed do Dia 1 (Hoje) com Botões
+    Gateway-->>Usuario: Exibe o card do Dia 1 (Hoje) com Botões
 
     Usuario->>Gateway: Clica no botão [Próximo ➡️]
     Gateway->>Kafka: Publica discord.events.interaction.button
@@ -164,11 +164,11 @@ src/
 │   │   │   │   ├── WeatherQueryCommand.java      # Comando de consulta de clima
 │   │   │   │   ├── ConfigureWeatherCommand.java  # Comando de configuração de favorito
 │   │   │   │   ├── WeatherNavigationCommand.java # Comando de navegação por botões
-│   │   │   │   └── OutboundResponse.java         # Resposta para o Discord com Embeds e Botões
+│   │   │   │   └── OutboundResponse.java         # Resposta para o Discord em Components V2
 │   │   │   └── service/
 │   │   │       ├── WeatherCodeTranslator.java    # Tradutor de códigos WMO para emojis e descrições
 │   │   │       ├── CommandTextParser.java        # Parser flexível para comandos .clima
-│   │   │       └── WeatherLayoutBuilder.java     # Renderizador de Embeds e ActionRows
+│   │   │       └── WeatherLayoutBuilder.java     # Renderizador da árvore de Components V2
 │   │   ├── application/
 │   │   │   ├── port/
 │   │   │   │   ├── in/
@@ -265,21 +265,21 @@ Processa mensagens de texto comuns com prefixo `.`:
 
 ## 🌤️ Layout e Navegação Interativa
 
-A resposta do bot é estruturada com Embeds ricos e dinâmicos:
+A resposta do bot usa **Components V2** do Discord (`componentsV2: true` no `GatewayResponse`), sem `content` nem `embeds`:
 
-- **Embed Principal:**
-  - **Título:** Emoji temático da condição + Nome completo da localidade (`☀️ Clima em São Paulo, SP - Brasil`).
-  - **Cor do Embed:** Dinâmica baseada na condição meteorológica (amarelo para ensolarado, azul para chuva, roxo para tempestades, etc.).
-  - **Destaque:** Temperatura atual em tamanho grande, sensação térmica e descrição da condição WMO.
-  - **Campos Detalhados:**
+- **Container principal** (`accent_color` dinâmico pela condição meteorológica: amarelo para ensolarado, azul para chuva, roxo para tempestades, etc.):
+  - `TextDisplay` com o título (`## Clima em São Paulo, SP - Brasil`).
+  - `TextDisplay` de destaque com temperatura atual e descrição da condição WMO.
+  - `Separator` seguido de um `TextDisplay` com os detalhes:
     - `🌡️ Máx / Mín`: Temperaturas extremas do dia.
-    - `💧 Umidade`: Umidade relativa do ar em percentual.
-    - `💨 Vento`: Velocidade do vento em km/h.
+    - `♨️ Sensação`: Sensação térmica.
+    - `💨 Vento Máx`: Velocidade do vento em km/h.
     - `🌧️ Chuva`: Probabilidade (%) e volume acumulado (mm).
+    - `💧 Umidade`: Umidade relativa do ar (apenas no dia atual).
     - `☀️ Índice UV`: Escala de radiação ultravioleta.
-    - `📅 Data`: Dia da semana e data completa formatada em português.
-  - **Visão Semanal:** Resumo dos próximos dias com mínimas, máximas e probabilidades de chuva.
-- **Botões Interativos (ActionRow):**
+  - Rodapé em texto pequeno (`-#`) com dia da semana, data, posição na previsão e fonte.
+- **Mensagens auxiliares** (localização não configurada, não encontrada, configuração salva, erro) usam o mesmo padrão de container com cor de status.
+- **Botões Interativos (ActionRow dentro do container):**
   - `⬅️ Anterior`: retrocede um dia na previsão (desabilitado no dia de hoje).
   - `📅 Hoje`: retorna instantaneamente para a previsão do dia atual.
   - `Próximo ➡️`: avança para o próximo dia da previsão (desabilitado no 7º dia).
